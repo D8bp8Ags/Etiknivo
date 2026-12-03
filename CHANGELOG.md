@@ -4,6 +4,8 @@ All notable changes to Etiknivo are listed here. Version numbers follow [Semanti
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
 ### Downloads
 - The apps are now built and tested automatically on GitHub for every change: macOS Apple Silicon, macOS Intel (new) and Windows (new). Each build is checked for personal data and started once before it can be downloaded. A release is made from the same workflow, with download instructions in Dutch and English.
 
@@ -108,4 +110,6 @@ First public release.
 - The macOS app is not signed or notarised; see the README for how to open it the first time.
 - Only the Fichero 5836 is supported. Windows and Linux use the same code but have only been tested with the simulated printer.
 
+[Unreleased]: https://github.com/D8bp8Ags/Etiknivo/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/D8bp8Ags/Etiknivo/releases/tag/v0.2.0
 [0.1.0]: https://github.com/D8bp8Ags/Etiknivo/releases/tag/v0.1.0
