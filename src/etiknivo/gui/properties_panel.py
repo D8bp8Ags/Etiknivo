@@ -37,6 +37,7 @@ from etiknivo.gui.specs_editor import SpecsEditor
 from etiknivo.gui.widgets import (
     ALIGN_TEXT,
     FieldButton,
+    WrapLabel,
     combo,
     load_image,
     segmented,
@@ -384,8 +385,7 @@ class PropertiesPanel(QScrollArea):
         f.addRow(tr("Regels"), counts)
         self._label_form = f
         self._counts_row = counts
-        self.layout_hint = QLabel()
-        self.layout_hint.setWordWrap(True)
+        self.layout_hint = WrapLabel()
         self.layout_hint.setObjectName("hint")
         f.addRow(self.layout_hint)
         lay.addWidget(gen)
@@ -422,8 +422,7 @@ class PropertiesPanel(QScrollArea):
         code_row.setSpacing(4)
         code_row.addWidget(self.code_text, 1)
         code_row.addWidget(self.code_field_btn)
-        self.code_hint = QLabel()
-        self.code_hint.setWordWrap(True)
+        self.code_hint = WrapLabel()
         self.code_hint.setObjectName("hint")
         size_box, self.code_sizes = segmented([tr(t) for _s, t in SIZES])
         size_box.setToolTip(tr("Hoe groot de QR-code naast de tekst mag worden. Kleiner laat "
@@ -481,9 +480,8 @@ class PropertiesPanel(QScrollArea):
         self.notes.setPlaceholderText(tr("Alleen voor jezelf, bv. waar besteld of een link "
                                          "naar de winkel. Komt niet op het etiket."))
         # the links in the notes, one click away
-        self.notes_links = QLabel()
+        self.notes_links = WrapLabel()
         self.notes_links.setObjectName("hint")
-        self.notes_links.setWordWrap(True)
         self.notes_links.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse)
         self.notes_links.linkActivated.connect(self.notes.open_link)
         self.notes_links.hide()

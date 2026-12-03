@@ -430,3 +430,18 @@ def test_theme_resolve_and_contrast() -> None:
             assert ratio(t.text, t.selection) >= 4.5, (mode, accent)
             assert ratio(t.muted, t.surface) >= 4.5, (mode, accent)
             assert ratio(t.accent, t.on_accent) >= 3, (mode, accent)
+
+
+def test_layout_hint_shows_all_its_lines(qtbot, window) -> None:  # noqa: ANN001
+    """A longer hint after choosing a template keeps its first and last lines."""
+    from etiknivo.model import LabelTemplate
+
+    window.resize(1500, 950)
+    window.library_panel.select_ids([window.library_panel.visible_ids()[3]])
+    props = window.properties
+    box = props.template
+    box.setCurrentIndex(box.findData(LabelTemplate.HEADER.value))
+    box.activated.emit(box.currentIndex())
+    hint = props.layout_hint
+    qtbot.waitUntil(lambda: hint.height() >= hint.heightForWidth(hint.width()) > 0,
+                    timeout=2000)

@@ -4,6 +4,9 @@ All notable changes to Etiknivo are listed here. Version numbers follow [Semanti
 
 ## [Unreleased]
 
+### Fixed
+- The explanation under *Lines* in the design panel (and the hints under the QR code and the notes) no longer loses its first and last lines after choosing a template: the panel now gives the text the height it needs.
+
 ## [0.2.0] - 2026-12-03
 
 ### Downloads

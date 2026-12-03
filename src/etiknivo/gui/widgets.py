@@ -9,13 +9,14 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 from PySide6.QtCore import QBuffer, QIODevice, QSize, Qt, Signal
-from PySide6.QtGui import QFont, QIcon, QImage, QPainter
+from PySide6.QtGui import QFont, QIcon, QImage, QPainter, QResizeEvent
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDoubleSpinBox,
     QHBoxLayout,
+    QLabel,
     QLineEdit,
     QMenu,
     QSizePolicy,
@@ -30,6 +31,31 @@ from etiknivo.model import HAlign
 from etiknivo.rendering import pictures, symbols
 
 ALIGN_TEXT = {HAlign.LEFT: N_("Links"), HAlign.CENTER: N_("Midden"), HAlign.RIGHT: N_("Rechts")}
+
+
+class WrapLabel(QLabel):
+    """A word-wrapped label that always gets the height its text needs.
+
+    A form layout inside a scroll area can give a wrapped label the height it
+    had for an earlier, shorter text, so its first and last lines fell off.
+    The label asks for the height of its text at its real width instead."""
+
+    def __init__(self, text: str = "", parent: QWidget | None = None) -> None:
+        super().__init__(text, parent)
+        self.setWordWrap(True)
+
+    def _fit(self) -> None:
+        need = self.heightForWidth(self.width())
+        if need > 0 and need != self.minimumHeight():
+            self.setMinimumHeight(need)
+
+    def setText(self, text: str) -> None:  # noqa: N802 (Qt name)
+        super().setText(text)
+        self._fit()
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 (Qt name)
+        super().resizeEvent(event)
+        self._fit()
 
 
 def spin(lo: float, hi: float, step: float, suffix: str, decimals: int = 1) -> QDoubleSpinBox:
