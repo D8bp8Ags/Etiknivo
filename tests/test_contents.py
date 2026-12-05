@@ -101,3 +101,15 @@ def test_toolbar_and_menu_open_contents(window) -> None:  # noqa: ANN001, F811
     window.act_contents.trigger()
     assert window._contents_window is not None and window._contents_window.isVisible()
     window._contents_window.close()
+
+
+def test_slider_resizes_cards_without_making_them_anew(qtbot, window) -> None:  # noqa: ANN001, F811
+    window.show_contents()
+    w = window._contents_window
+    w.resize(1200, 700)
+    w.scope.setCurrentIndex(SCOPE_ALL)
+    cards = list(w.board.cards)
+    w.zoom.setValue(300)
+    qtbot.waitUntil(lambda: w.board.card_width == 300, timeout=2000)
+    assert w.board.cards == cards and all(c.width() == 300 for c in cards)
+    w.close()

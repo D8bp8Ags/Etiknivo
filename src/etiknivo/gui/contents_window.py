@@ -14,7 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 
-from PySide6.QtCore import QMarginsF, QSize, Qt, QUrl, Signal
+from PySide6.QtCore import QMarginsF, QSize, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import (
     QImage,
     QMouseEvent,
@@ -111,13 +111,9 @@ class ContentsCard(QFrame):
         tray = QLabel(f"<span style='font-size:20pt;font-weight:700'>"
                       f"{html.escape(lbl.tray_id or '—')}</span>")
         tray.setTextFormat(Qt.TextFormat.RichText)
-        pic = QLabel()
+        self._image = pixmap_src
+        self.pic = pic = QLabel()
         pic.setStyleSheet(f"border:1px solid {t.border_strong};background:white")
-        pic_w = round(width * 0.42)
-        pm = QPixmap.fromImage(pixmap_src).scaled(
-            QSize(pic_w, pic_w), Qt.AspectRatioMode.KeepAspectRatio,
-            Qt.TransformationMode.SmoothTransformation)
-        pic.setPixmap(pm)
         head.addWidget(tray, 0, Qt.AlignmentFlag.AlignTop)
         head.addStretch(1)
         head.addWidget(pic, 0, Qt.AlignmentFlag.AlignTop)
@@ -140,6 +136,14 @@ class ContentsCard(QFrame):
         body.setFont(bf)
         lay.addWidget(body)
         lay.addStretch(1)
+        self.set_width(width)
+
+    def set_width(self, width: int) -> None:
+        """Make the card *width* pixels wide; the label picture grows along."""
+        pic_w = round(width * 0.42)
+        self.pic.setPixmap(QPixmap.fromImage(self._image).scaled(
+            QSize(pic_w, pic_w), Qt.AspectRatioMode.KeepAspectRatio,
+            Qt.TransformationMode.SmoothTransformation))
         self.setFixedWidth(width)
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:  # noqa: N802 - Qt API
@@ -162,6 +166,7 @@ class CardBoard(QWidget):
         self._columns = 0
         self._images: dict[str, tuple[str, QImage]] = {}
         self.cards: list[ContentsCard] = []
+        self._grids: list[tuple[QGridLayout, list[ContentsCard]]] = []
         self._lay = QVBoxLayout(self)
         self._lay.setContentsMargins(4, 4, 4, 4)
         self._lay.setSpacing(8)
@@ -171,8 +176,13 @@ class CardBoard(QWidget):
         self._rebuild()
 
     def set_card_width(self, width: int) -> None:
+        """Resize the cards in place: rebuilding 50 cards per slider step is slow."""
         self.card_width = width
-        self._rebuild()
+        self.setUpdatesEnabled(False)
+        for card in self.cards:
+            card.set_width(width)
+        self._regrid()
+        self.setUpdatesEnabled(True)
 
     def image(self, lbl: Label) -> QImage:
         key = lbl.render_key()
@@ -192,8 +202,22 @@ class CardBoard(QWidget):
 
     def resizeEvent(self, event) -> None:  # noqa: N802, ANN001 - Qt API
         super().resizeEvent(event)
-        if self.columns_for(self.width()) != self._columns:
-            self._rebuild()
+        self._regrid()
+
+    def _regrid(self) -> None:
+        """Spread the cards over as many columns as fit, without making them anew."""
+        cols = self.columns_for(self.width())
+        if cols == self._columns:
+            return
+        self._columns = cols
+        for grid, cards in self._grids:
+            for card in cards:
+                grid.removeWidget(card)
+            for c in range(grid.columnCount()):
+                grid.setColumnStretch(c, 0)
+            for n, card in enumerate(cards):
+                grid.addWidget(card, n // cols, n % cols, Qt.AlignmentFlag.AlignTop)
+            grid.setColumnStretch(cols, 1)
 
     def _rebuild(self) -> None:
         while self._lay.count():
@@ -203,6 +227,7 @@ class CardBoard(QWidget):
             elif item.layout() is not None:
                 _clear(item.layout())
         self.cards = []
+        self._grids = []
         self._columns = cols = self.columns_for(self.width())
         t = theme.tokens()
         if not self.groups:
@@ -227,6 +252,7 @@ class CardBoard(QWidget):
                 self.cards.append(card)
                 grid.addWidget(card, n // cols, n % cols, Qt.AlignmentFlag.AlignTop)
             grid.setColumnStretch(cols, 1)
+            self._grids.append((grid, self.cards[-len(labels):]))
             self._lay.addLayout(grid)
             self._lay.addSpacing(6)
         self._lay.addStretch(1)
@@ -280,6 +306,11 @@ class ContentsWindow(QDialog):
         top.addSpacing(8)
         top.addWidget(self.zoom)
 
+        # cards follow the slider a moment after it moves, not on every pixel
+        self._zoom_timer = QTimer(self)
+        self._zoom_timer.setSingleShot(True)
+        self._zoom_timer.setInterval(100)
+        self._zoom_timer.timeout.connect(self._apply_zoom)
         self.board = CardBoard(engine)
         self.board.card_width = self.zoom.value()
         scroll = QScrollArea()
@@ -394,6 +425,10 @@ class ContentsWindow(QDialog):
             b.setEnabled(bool(shown))
 
     def _zoomed(self, value: int) -> None:
+        self._zoom_timer.start()  # remembered once the slider rests
+
+    def _apply_zoom(self) -> None:
+        value = self.zoom.value()
         ui_state().setValue("contents/card_width", value)
         self.board.set_card_width(value)
 
