@@ -41,7 +41,9 @@ Bovenaan staat de werkbalk met nieuw, dupliceren, hernoemen, verwijderen, ongeda
 
 1. Zet de Fichero aan.
 2. Open rechts het tabblad **Printer** en klik **Zoeken**. Met *Alleen labelprinters tonen* aan zie je alleen printers die Etiknivo kent.
-3. Kies `FICHERO_5836` in de lijst en klik **Verbinden**, of dubbelklik erop. Etiknivo onthoudt de printer, zodat je hem de volgende keer meteen terugziet.
+3. Kies `FICHERO_5836` in de lijst en klik **Verbinden**, of dubbelklik erop. Etiknivo onthoudt de printer.
+
+**De volgende keer** hoef je niet meer te zoeken: zet de printer aan en kies **Printer → Verbinden met laatste printer** (of klik **Verbinden** op het tabblad zonder iets in de lijst te kiezen). Etiknivo zoekt dan zelf naar die ene printer. **Andere printer zoeken…** heb je alleen nodig voor een andere of tweede printer.
 
 Onder *Status* zie je de batterij en of de printer klaar is. Is het deksel open of het papier op, dan staat dat daar ook, en stopt het afdrukken tot het opgelost is.
 
@@ -403,7 +405,7 @@ Staat er in een specificatie zelf een `;`, `=` of `\`, zet er dan een `\` voor: 
 
 **De printer wordt niet gevonden.** Controleer of de printer aan staat en niet al met je telefoon verbonden is; een Bluetooth-printer praat meestal maar met één apparaat tegelijk. Kijk in Systeeminstellingen → Privacy en beveiliging → Bluetooth of Etiknivo (of je terminal) toegang heeft. Zet even *Alleen labelprinters tonen* uit om te zien of de printer überhaupt zichtbaar is. Op Windows en Linux: zie [Installeren per systeem](ontwikkelen.md#installeren-per-systeem).
 
-**De verbinding valt weg.** Klik **Verbinden** opnieuw; een onderbroken wachtrij hervat je met **Opnieuw proberen**. Zet je de printer uit en aan, verbind dan opnieuw.
+**De verbinding valt weg.** Klik **Verbinden** opnieuw (of **Printer → Verbinden met laatste printer**); een onderbroken wachtrij hervat je met **Opnieuw proberen**. Zet je de printer uit en aan, verbind dan opnieuw.
 
 **De bibliotheek is gemaakt met een nieuwere versie.** Open je een bibliotheek die met een nieuwere Etiknivo is opgeslagen, dan meldt de app dat. Bij de eerste keer opslaan wordt het originele bestand eerst bewaard als `library.schema-N.json` in de datamap, zodat je niets kwijtraakt.
 

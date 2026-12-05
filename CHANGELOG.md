@@ -4,6 +4,10 @@ All notable changes to Etiknivo are listed here. Version numbers follow [Semanti
 
 ## [Unreleased]
 
+### Printer
+- The *Printer* menu says what its items do: *Connect to last printer* (looks for the remembered printer itself, no need to search first) and *Find another printer…*.
+- The test items are tidied up: the edge test moved to *Printer → Advanced*, the edge test experiments are gone (their results are in the printer profile), and *Refresh status* is only on the Printer tab.
+
 ### Fixed
 - The explanation under *Lines* in the design panel (and the hints under the QR code and the notes) no longer loses its first and last lines after choosing a template: the panel now gives the text the height it needs.
 - *Small*, *Medium* and *Large* for the QR code and the pictogram now do something in every template where they can: *Large* no longer stays as big as *Medium* on a narrow label (for example in *Pictogram, text and QR code*). Where a template fixes the size (the pictogram in a black bar, the ready-made text templates, your own templates) or there is no room to grow (a QR code that already fills the height), those buttons are greyed out and the tooltip says why.

@@ -445,3 +445,22 @@ def test_layout_hint_shows_all_its_lines(qtbot, window) -> None:  # noqa: ANN001
     hint = props.layout_hint
     qtbot.waitUntil(lambda: hint.height() >= hint.heightForWidth(hint.width()) > 0,
                     timeout=2000)
+
+
+def test_connect_last_menu_uses_remembered_printer(qtbot, window) -> None:  # noqa: ANN001
+    window.connect_last()  # simulated printer: connects without an address
+    qtbot.waitUntil(lambda: window.bridge.state.connection == "connected", timeout=5000)
+    calls = len(window.bridge.manager.backend.calls)
+    window.connect_last()  # already connected: nothing happens
+    qtbot.wait(100)
+    assert len(window.bridge.manager.backend.calls) == calls
+
+
+def test_printer_menu_has_no_edge_test_experiments(window) -> None:  # noqa: ANN001
+    printer = next(a.menu() for a in window.menuBar().actions()
+                   if a.text().replace("&", "") == "Printer")
+    texts = [a.text() for a in printer.actions()]
+    assert texts[:3] == ["Verbinden met laatste printer", "Andere printer zoeken…", "Verbreken"]
+    assert "Status vernieuwen" not in texts and "Randentest-experimenten" not in texts
+    adv = next(a.menu() for a in printer.actions() if a.text() == "Geavanceerd")
+    assert [a.text() for a in adv.actions()] == ["Randentest afdrukken"]

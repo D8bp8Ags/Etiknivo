@@ -330,7 +330,6 @@ class MainWindow(QMainWindow):
         more.addSeparator()
         more.addAction(tr("Testlabel afdrukken"), self.print_test_label)
         more.addAction(tr("Kalibratietest afdrukken"), self.print_calibration)
-        more.addAction(tr("Randentest afdrukken"), lambda: self.print_edge_test())
         self.print_more.setMenu(more)
         holder = QWidget()
         hl = QHBoxLayout(holder)
@@ -535,23 +534,15 @@ class MainWindow(QMainWindow):
         act(m, tr("Afdrukgeschiedenis…"), self.show_print_history)
 
         m = mb.addMenu(tr("&Printer"))
-        act(m, tr("Printers zoeken"), self._scan)
-        act(m, tr("Verbinden"), lambda: self._connect(self.printer_panel.selected_address()))
+        act(m, tr("Verbinden met laatste printer"), self.connect_last)
+        act(m, tr("Andere printer zoeken…"), self._scan)
         act(m, tr("Verbreken"), self._disconnect)
-        act(m, tr("Status vernieuwen"), self._refresh)
         m.addSeparator()
         act(m, tr("Testlabel afdrukken"), self.print_test_label)
         act(m, tr("Kalibratietest afdrukken"), self.print_calibration)
-        act(m, tr("Randentest afdrukken"), lambda: self.print_edge_test())
-        exp = m.addMenu(tr("Randentest-experimenten"))
-        for text, extra, cont in ((tr("2 mm korter dan het etiket"), -2, False),
-                                  (tr("Precies de etiketlengte"), 0, False),
-                                  (tr("2 mm langer dan het etiket"), 2, False),
-                                  (tr("2 mm langer, doorlopend papier"), 2, True)):
-            exp.addAction(text, lambda _checked=False, e=extra, c=cont: self.print_edge_test(e, c))
-        exp.addSeparator()
-        exp.addAction(tr("14 mm breed (112 dots)"), lambda: self.print_edge_test(head_px=112))
         act(m, tr("Kalibratie-instellingen…"), self.calibration_settings)
+        adv = m.addMenu(tr("Geavanceerd"))
+        act(adv, tr("Randentest afdrukken"), lambda: self.print_edge_test())
 
         m = mb.addMenu(tr("&Weergave"))
         act(m, tr("Labeloverzicht"), self.show_overview, "Ctrl+Shift+O")
@@ -650,7 +641,6 @@ class MainWindow(QMainWindow):
         pp.refreshRequested.connect(self._refresh)
         pp.testLabelRequested.connect(self.print_test_label)
         pp.calibrationRequested.connect(self.print_calibration)
-        pp.edgeTestRequested.connect(lambda: self.print_edge_test())
         pp.calibrationSettingsRequested.connect(self.calibration_settings)
         pp.mockToggled.connect(self.set_mock)
         pp.modelChanged.connect(self.set_printer_model)
@@ -1383,18 +1373,14 @@ class MainWindow(QMainWindow):
         self._submit([PrintJob("calibration", tr("Kalibratietest"), raster, 1,
                                self.printer_panel.density.currentIndex())])
 
-    def print_edge_test(self, extra_mm: float = 0, continuous: bool = False,
-                        head_px: int | None = None) -> None:
-        """Edge test; *extra_mm* makes the raster longer (or shorter) than the
-        label and *continuous* prints without gap detection, to find out how
-        the printer places a raster on the label."""
+    def print_edge_test(self) -> None:
+        """Edge test: shows how much of the raw raster lands on the label
+        (for measuring the printable area of a new printer or roll)."""
         if not self._guard():
             return
-        extra = round(extra_mm * self.profile.dots_per_mm)
-        _band, raster = edge_test_raster(self.engine, extra, head_px)
+        _band, raster = edge_test_raster(self.engine)
         self._submit([PrintJob("calibration", tr("Randentest"), raster, 1,
-                               self.printer_panel.density.currentIndex(), continuous=continuous,
-                               any_width=head_px is not None)])
+                               self.printer_panel.density.currentIndex())])
 
     def calibration_settings(self) -> None:
         dlg = CalibrationDialog(self.engine.calibration, self, self.profile.dots_per_mm)
@@ -1416,6 +1402,15 @@ class MainWindow(QMainWindow):
 
     def _connect(self, address: str) -> None:
         self.bridge.track("connect", self.bridge.manager.connect(address or None))
+
+    def connect_last(self) -> None:
+        """Connect to the printer of the last successful connection; without
+        one the backend searches and takes the first supported printer."""
+        if self.bridge.state.connection in (ConnectionState.CONNECTED,
+                                            ConnectionState.CONNECTING):
+            return
+        self._connect("" if self.bridge.manager.backend.simulated
+                      else self.settings.printer_address)
 
     def _disconnect(self) -> None:
         if self.bridge.queue_snapshot().running and QMessageBox.question(

@@ -43,7 +43,9 @@ Along the top is the toolbar with new, duplicate, rename, delete, undo and redo.
 
 1. Switch on the Fichero.
 2. Open the **Printer** tab on the right and click **Search**. With *Show label printers only* switched on, you only see printers Etiknivo knows.
-3. Choose `FICHERO_5836` in the list and click **Connect**, or double-click it. Etiknivo remembers the printer, so it shows up straight away next time.
+3. Choose `FICHERO_5836` in the list and click **Connect**, or double-click it. Etiknivo remembers the printer.
+
+**Next time** you don't need to search: switch the printer on and choose **Printer → Connect to last printer** (or click **Connect** on the tab without choosing anything in the list). Etiknivo then looks for that one printer itself. You only need **Find another printer…** for a different or second printer.
 
 Under *Status* you see the battery level and whether the printer is ready. If the cover is open or the paper has run out, it says so there too, and printing stops until the problem is solved.
 
@@ -405,7 +407,7 @@ If a specification itself contains `;`, `=` or `\`, put a `\` in front of it: `P
 
 **The printer isn't found.** Check that the printer is switched on and not connected to your phone; a Bluetooth printer usually talks to only one device at a time. In System Settings → Privacy & Security → Bluetooth, check that Etiknivo (or your terminal) has access. Briefly switch off *Show label printers only* to see whether the printer is visible at all. On Windows and Linux: see [Installing per system](development.md#installing-per-system).
 
-**The connection drops.** Click **Connect** again; resume an interrupted queue with **Retry**. If you switch the printer off and on, connect again.
+**The connection drops.** Click **Connect** again (or **Printer → Connect to last printer**); resume an interrupted queue with **Retry**. If you switch the printer off and on, connect again.
 
 **The library was made with a newer version.** If you open a library saved by a newer Etiknivo, the app says so. The first time you save, the original file is first kept as `library.schema-N.json` in the data folder, so you lose nothing.
 
