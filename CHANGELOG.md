@@ -4,6 +4,9 @@ All notable changes to Etiknivo are listed here. Version numbers follow [Semanti
 
 ## [Unreleased]
 
+### Contents per tray
+- New window **Contents per tray** (toolbar button *Content*, ⇧⌘I): a card per tray with the tray ID, the label, the name, the specifications and the notes, grouped by category. Web addresses in the notes become a ↗ link. Show the labels printed last, the selection, the category or all labels; search also finds SKUs and notes. A click opens the label. Print it or save it as PDF to take along to the drawers.
+
 ### Printer
 - The *Printer* menu says what its items do: *Connect to last printer* (looks for the remembered printer itself, no need to search first) and *Find another printer…*.
 - The test items are tidied up: the edge test moved to *Printer → Advanced*, the edge test experiments are gone (their results are in the printer profile), and *Refresh status* is only on the Printer tab.

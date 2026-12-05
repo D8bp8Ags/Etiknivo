@@ -19,6 +19,7 @@ The screenshots and menu names in this guide are from the English interface. Cho
 - [Calibrating](#calibrating)
 - [Managing the library](#managing-the-library)
 - [Label overview](#label-overview)
+- [Contents per tray](#contents-per-tray)
 - [Import, export and backup](#import-export-and-backup)
 - [Language and theme](#language-and-theme)
 - [New versions](#new-versions)
@@ -346,6 +347,17 @@ The **Overview** button in the toolbar (or *View → Label overview*, ⇧⌘O) s
 
 The overview shows the saved version of each label and updates itself when you save, import or add labels.
 
+## Contents per tray
+
+After printing you want to know what goes in each tray. The **Content** button in the toolbar (or *View → Content*, ⇧⌘I, or *Print → Contents per tray…*) shows a card per tray with the tray ID in large type, the label, the name, the **specifications** and the **notes**. A web address in the notes becomes a ↗ behind the line above it, so long links do not fill the view.
+
+![Contents per tray](../img/en/contents-per-tray.png)
+
+- **Show** picks which labels you see: *Printed last* (the labels of your last print job, also after a restart from the print history), *Selection*, the *Category* of the open label or *All labels*. The window opens with *Printed last* when you have printed something, otherwise with your selection (or everything). When you print while the window is open, it switches to the new job.
+- **Search** also looks in specifications and notes, for example for a SKU.
+- **Click** a card to open the label; **↗** opens the web page. The slider makes the cards bigger or smaller.
+- **Print…** and **Save as PDF…** make A4 pages with two trays side by side, to take along to the drawers.
+
 ## Import, export and backup
 
 Everything is in the **File** menu; import and export each have their own submenu.
@@ -437,5 +449,6 @@ On Windows and Linux, use Ctrl instead of ⌘.
 | ⌘P | Print current label |
 | ⇧⌘P | Print selection |
 | ⇧⌘O | Label overview |
+| ⇧⌘I | Contents per tray |
 | ⌘L | Show log |
 | ⌘Q | Quit |

@@ -17,6 +17,7 @@ Etiknivo maakt en print etiketten op de Action Fichero 5836, standaard 30 × 14 
 - [Kalibreren](#kalibreren)
 - [De bibliotheek beheren](#de-bibliotheek-beheren)
 - [Labeloverzicht](#labeloverzicht)
+- [Inhoud per bakje](#inhoud-per-bakje)
 - [Importeren, exporteren en back-up](#importeren-exporteren-en-back-up)
 - [Taal en thema](#taal-en-thema)
 - [Nieuwe versies](#nieuwe-versies)
@@ -344,6 +345,17 @@ De knop **Overzicht** in de werkbalk (of *Weergave → Labeloverzicht*, ⇧⌘O)
 
 Het overzicht toont de opgeslagen versie van elk label en werkt zichzelf bij als je opslaat, importeert of labels toevoegt.
 
+## Inhoud per bakje
+
+Na het printen wil je weten wat er in elk bakje moet. De knop **Inhoud** in de werkbalk (of *Weergave → Inhoud*, ⇧⌘I, of *Afdrukken → Inhoud per bakje…*) toont per bakje een kaartje met de lade-ID groot, het etiket, de naam, de **specificaties** en de **notities**. Een webadres in de notities wordt een ↗ achter de regel erboven, zodat lange links het overzicht niet vullen.
+
+![Inhoud per bakje](../img/nl/contents-per-tray.png)
+
+- **Toon** kiest welke labels je ziet: *Laatst geprint* (de labels van je laatste afdrukopdracht, ook na een herstart uit de afdrukgeschiedenis), *Selectie*, de *Categorie* van het open label of *Alle labels*. Het venster opent met *Laatst geprint* als je al iets geprint hebt, anders met je selectie (of alles). Print je terwijl het venster open is, dan springt het naar de nieuwe opdracht.
+- **Zoeken** zoekt ook in specificaties en notities, bijvoorbeeld op een SKU.
+- **Klik** op een kaartje om het label te openen; **↗** opent de webpagina. De schuif maakt de kaartjes groter of kleiner.
+- **Afdrukken…** en **Opslaan als PDF…** maken A4-pagina's met twee bakjes naast elkaar, om mee te nemen naar de ladekast.
+
 ## Importeren, exporteren en back-up
 
 Alles staat in het menu **Bestand**; importeren en exporteren hebben elk een eigen submenu.
@@ -435,5 +447,6 @@ Op Windows en Linux gebruik je Ctrl in plaats van ⌘.
 | ⌘P | Huidig label afdrukken |
 | ⇧⌘P | Selectie afdrukken |
 | ⇧⌘O | Labeloverzicht |
+| ⇧⌘I | Inhoud per bakje |
 | ⌘L | Log tonen |
 | ⌘Q | Afsluiten |

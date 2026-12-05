@@ -1044,4 +1044,29 @@ EN: dict[str, str] = {
     "Omlaag in de lijst. Wat lager staat, wordt later getekend en komt dus over wat "
     "erboven staat.":
         "Down in the list. What is lower is drawn later, so it goes over what is above it.",
+    # -- contents per tray -------------------------------------------------------------
+    "Inhoud per bakje": "Contents per tray",
+    "Inhoud per bakje…": "Contents per tray…",
+    "Inhoud per bakje opslaan": "Save contents per tray",
+    "etiknivo-inhoud": "etiknivo-contents",
+    "Per bakje zien wat erin moet: specificaties en notities":
+        "See what goes in each tray: specifications and notes",
+    "Klik om het label te openen": "Click to open the label",
+    "Welke labels je ziet": "Which labels you see",
+    "Zoeken op lade-ID, naam, SKU, notitie…": "Search by tray ID, name, SKU, note…",
+    "Grootte van de kaartjes": "Size of the cards",
+    "Klik op een kaartje om het label te openen · ↗ opent de webpagina":
+        "Click a card to open the label · ↗ opens the web page",
+    "Afdrukken…": "Print…",
+    "Op papier, om mee te nemen naar de ladekast": "On paper, to take along to the drawers",
+    "A4-pagina's met per bakje het etiket en de inhoud":
+        "A4 pages with the label and contents of each tray",
+    "Laatst geprint": "Printed last",
+    "Selectie": "Selection",
+    "Categorie {name}": "Category {name}",
+    "{n} bakjes": "{n} trays",
+    "Geen labels om te tonen": "No labels to show",
+    "Toon:": "Show:",
+    "Geen specificaties of notities": "No specifications or notes",
+    "link": "link",
 }

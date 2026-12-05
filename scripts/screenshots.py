@@ -83,6 +83,24 @@ def window_shots(app: QApplication, out: Path, theme: str, suffix: str) -> None:
     pump(10)
     overview.grab().save(str(out / f"label-overview{suffix}.png"))
     overview.close()
+    if theme == "light":  # the labels printed above, with what goes in their trays
+        nl = i18n.language() == "nl"
+        examples = [({i18n.tr("Aantal"): "10", "SKU": "100-0{n}"},
+                     ("Productpagina" if nl else "Product page")
+                     + "\nhttps://example.com/product\n"
+                     + ("Datasheet (pdf)" if nl else "Data sheet (pdf)")
+                     + "\nhttps://example.com/datasheet")] * 4
+        for lid, (specs, notes) in zip(ids[:4], examples):
+            lbl = lib.get(lid)
+            lbl.specs = {k: v.format(n=ids.index(lid) + 1) for k, v in specs.items()}
+            lbl.notes = notes
+        win.show_contents()
+        contents = win._contents_window
+        contents.resize(1180, 760)
+        pump(10)
+        contents.grab().save(str(out / "contents-per-tray.png"))
+        contents.close()
+        win._ask_unsaved = lambda _lbl: "discard"  # type: ignore[method-assign]
     win.close()
 
 

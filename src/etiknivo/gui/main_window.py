@@ -34,9 +34,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from etiknivo import APP_NAME, __version__, logging_setup, updates
+from etiknivo import APP_NAME, __version__, contents, logging_setup, updates
 from etiknivo.gui import theme
 from etiknivo.gui.bulk_edit import BulkEditDialog
+from etiknivo.gui.contents_window import SCOPE_LAST, ContentsWindow, Sources
 from etiknivo.gui.dialogs import (
     AboutDialog,
     CalibrationDialog,
@@ -128,6 +129,9 @@ class MainWindow(QMainWindow):
         self._applying_history = False
         self._log_window: LogWindow | None = None
         self._history_window: HistoryWindow | None = None
+        self._contents_window: ContentsWindow | None = None
+        #: labels of the last print in this session (see show_contents)
+        self._last_print_ids: list[str] = []
         self._overview_window: OverviewWindow | None = None
         self.print_history = PrintHistory(data_dir() / HISTORY_FILE)
         self._recorded_jobs: set[int] = set()
@@ -277,9 +281,16 @@ class MainWindow(QMainWindow):
             tr("Alle labels in één overzicht, ook als PDF of PNG"), "Ctrl+Shift+O"))
         self.act_overview.triggered.connect(self.show_overview)
         tb.addAction(self.act_overview)
-        btn = tb.widgetForAction(self.act_overview)
-        if isinstance(btn, QToolButton):
-            btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        # what goes in each tray, e.g. right after printing
+        self.act_contents = QAction(tr("Inhoud"), self, toolTip=with_shortcut(
+            tr("Per bakje zien wat erin moet: specificaties en notities"), "Ctrl+Shift+I"))
+        self.act_contents.setShortcut(QKeySequence("Ctrl+Shift+I"))
+        self.act_contents.triggered.connect(self.show_contents)
+        tb.addAction(self.act_contents)
+        for action in (self.act_overview, self.act_contents):
+            btn = tb.widgetForAction(action)
+            if isinstance(btn, QToolButton):
+                btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
 
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
@@ -532,6 +543,7 @@ class MainWindow(QMainWindow):
         act(m, tr("Alle labels…"), self.print_all)
         m.addSeparator()
         act(m, tr("Afdrukgeschiedenis…"), self.show_print_history)
+        act(m, tr("Inhoud per bakje…"), self.show_contents)
 
         m = mb.addMenu(tr("&Printer"))
         act(m, tr("Verbinden met laatste printer"), self.connect_last)
@@ -546,6 +558,7 @@ class MainWindow(QMainWindow):
 
         m = mb.addMenu(tr("&Weergave"))
         act(m, tr("Labeloverzicht"), self.show_overview, "Ctrl+Shift+O")
+        m.addAction(self.act_contents)
         m.addSeparator()
         guides = m.addAction(self.guides.text())
         guides.setCheckable(True)
@@ -743,6 +756,8 @@ class MainWindow(QMainWindow):
         self.update_preview()
         if self._overview_window is not None:
             self._overview_window.set_current(self.current.id if self.current else "")
+        if self._contents_window is not None:
+            self._contents_window.update_counts()
 
     def _reselect(self, label_id: str) -> None:
         self._switching = True
@@ -1292,7 +1307,10 @@ class MainWindow(QMainWindow):
         density = dlg.density.currentIndex()
         jobs = [self.make_job(lbl, copies, density)
                 for lbl, copies in zip(labels, dlg.copies_per_label())]
-        self._submit(jobs)
+        if self._submit(jobs):
+            self._last_print_ids = contents.unique(lbl.id for lbl in labels)
+            if self._contents_window is not None:
+                self._contents_window.show_scope(SCOPE_LAST)
 
     def make_job(self, lbl: Label, copies: int, density: int) -> PrintJob:
         """Print job for *copies* of *lbl*, with {Datum}, {Nr} and {Aantal} filled in."""
@@ -1304,14 +1322,16 @@ class MainWindow(QMainWindow):
         return PrintJob(lbl.id, title, self.engine.render(lbl.for_copy(1, copies)).raster,
                         copies, density)
 
-    def _submit(self, jobs: list[PrintJob]) -> None:
+    def _submit(self, jobs: list[PrintJob]) -> bool:
+        """Queue *jobs*; False when there is no printer."""
         if not self._connected():
             QMessageBox.warning(self, APP_NAME, tr("Er is geen printer verbonden."))
-            return
+            return False
         self.queue_dock.show()
         before = self.bridge.queue_snapshot()
         self.bridge.track("enqueue", self.bridge.manager.enqueue(jobs))
         self._resume_queue_if_idle(before)
+        return True
 
     def _resume_queue_if_idle(self, before: QueueSnapshot) -> None:
         """A queue that stopped with nothing left to do starts again for new
@@ -1465,6 +1485,8 @@ class MainWindow(QMainWindow):
         self.library_panel.invalidate_thumbnails()
         if self._overview_window is not None:
             self._overview_window.canvas.invalidate()
+        if self._contents_window is not None:
+            self._contents_window.board.invalidate()
         for view in (self.design_view, self.raster_view):
             view.updateGeometry()
             view.adjustSize()
@@ -1748,6 +1770,27 @@ class MainWindow(QMainWindow):
     def _refresh_overview(self) -> None:
         if self._overview_window is not None:
             self._overview_window.reload()
+        if self._contents_window is not None:
+            self._contents_window.update_counts()
+            self._contents_window.reload()
+
+    def show_contents(self) -> None:
+        """What goes in each tray: the labels printed last, the selection, the
+        category or all labels, as cards; a click opens one here."""
+        if self._contents_window is None or not self._contents_window.isVisible():
+            w = ContentsWindow(self.engine, Sources(
+                labels=lambda: self.library.labels,
+                selected=self.library_panel.selected_ids,
+                category=lambda: self.current.category if self.current is not None else None,
+                last_printed=lambda: self._last_print_ids
+                or contents.last_printed_ids(self.print_history.records)), self)
+            w.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            w.labelActivated.connect(self.open_label)
+            w.destroyed.connect(lambda: setattr(self, "_contents_window", None))
+            self._contents_window = w
+        self._contents_window.show()
+        self._contents_window.raise_()
+        self._contents_window.activateWindow()
 
     def show_print_history(self) -> None:
         if self._history_window is None or not self._history_window.isVisible():
