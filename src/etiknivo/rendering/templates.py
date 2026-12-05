@@ -149,10 +149,13 @@ class _Builder:
                               font_size_pt=round(pt * self.s, 1), bold=bold, align=align)
         self.items.append(Placed(el, role, slot))
 
-    def column(self, base: float, part: str) -> float:
-        """Width of the pictogram or QR column: *base* scaled by its size choice."""
+    def column(self, base: float, part: str, cap: float) -> float:
+        """Width of the pictogram or QR column: *base*, at most *cap* (the
+        share of the width the template gives it), scaled by its size choice.
+        The cap scales along, so Groot stays bigger than Middel also on a
+        narrow label."""
         size = getattr(self.label, part).size
-        return base * COLUMN_SCALE[size]
+        return min(base, cap) * COLUMN_SCALE[size]
 
     def element(self, kind: ElementKind, x: float, y: float, w: float, h: float,
                 **kw: object) -> None:
@@ -612,7 +615,7 @@ def _icon(b: _Builder) -> None:
     s, w, h = b.s, b.w, b.h
     x = 0.0
     if b.has_picture():
-        col = min(b.column(7.5 * s, "picture"), w * 0.4)
+        col = b.column(7.5 * s, "picture", w * 0.4)
         b.picture(0, 0, col - 0.25 * s, h)
         b.rule_v(col + 0.25 * s, 0, h)
         x = col + 1.0 * s
@@ -638,7 +641,7 @@ def _qr(b: _Builder) -> None:
     x = 0.0
     if b.has_code():
         room = h - b.code_room()
-        col = min(b.column(room, "code"), room, w * 0.45)
+        col = min(b.column(room, "code", w * 0.45), room)
         b.qr_with_text(0, col)
         x = col + 1.0 * s
     b.stack(x, 0, w - x, h, [(SLOT_TOP, 3.0, 8, False), (SLOT_MAIN, 5.25, 15, True),
@@ -688,13 +691,13 @@ def _zones(b: _Builder) -> None:
     s, w, h = b.s, b.w, b.h
     x0, x1 = 0.0, w
     if b.has_picture():
-        col = min(b.column(7.5 * s, "picture"), w * 0.25)
+        col = b.column(7.5 * s, "picture", w * 0.25)
         b.picture(0, 0, col - 0.25 * s, h)
         b.rule_v(col + 0.25 * s, 0, h)
         x0 = col + 1.0 * s
     if b.has_code():
         room = h - b.code_room()
-        col = min(b.column(room, "code"), room, w * 0.3)
+        col = min(b.column(room, "code", w * 0.3), room)
         b.qr_with_text(w - col, col)
         x1 = w - col - 1.0 * s
     tw = x1 - x0
@@ -796,7 +799,7 @@ def _bar_qr(b: _Builder) -> None:
         full = 2.2 * s if b.label.code.caption else 0.0
         top = y + 0.25 * s
         room = h - top - full
-        q = min(b.column(room, "code"), room, w * 0.3)
+        q = min(b.column(room, "code", w * 0.3), room)
         # the text below the code scales with it (size Klein makes both smaller)
         k = q / room
         cap = full * k
@@ -826,6 +829,35 @@ _BUILDERS = {
     LabelTemplate.BAR_QR: _bar_qr,
     LabelTemplate.CUSTOM: _custom,
 }
+
+
+#: the element kinds that show the QR code, and the pictogram
+_PART_KINDS = {"code": (ElementKind.QR, ElementKind.BARCODE),
+               "picture": (ElementKind.SYMBOL, ElementKind.IMAGE)}
+
+
+def size_choices(label: Label, area_mm: tuple[float, float], part: str) -> set[CodeSize]:
+    """The sizes (Klein, Middel, Groot) of *part* ("code" or "picture") that
+    change something on *label*'s template: Middel always, Klein and Groot
+    only when they give another QR code or pictogram than Middel (a template
+    can fix the size, or have no room to grow).  All sizes without a template."""
+    if not label.uses_template:
+        return set(CodeSize)
+    original = getattr(label, part).size
+
+    def boxes(size: CodeSize) -> list[tuple[float, float, float, float]]:
+        getattr(label, part).size = size
+        items, _w = template_items(label, area_mm)
+        return [(round(p.element.x_mm, 3), round(p.element.y_mm, 3),
+                 round(p.element.w_mm, 3), round(p.element.h_mm, 3))
+                for p in items if p.element.kind in _PART_KINDS[part]]
+
+    try:
+        middle = boxes(CodeSize.MEDIUM)
+        return {size for size in CodeSize
+                if size == CodeSize.MEDIUM or boxes(size) != middle}
+    finally:
+        getattr(label, part).size = original
 
 
 def template_items(label: Label, area_mm: tuple[float, float]) -> tuple[list[Placed], list[str]]:

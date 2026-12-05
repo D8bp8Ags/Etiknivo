@@ -974,6 +974,12 @@ EN: dict[str, str] = {
         "With a template the pictogram's place is fixed.",
     "Bij een sjabloon ligt de plaats van de code vast.":
         "With a template the code's place is fixed.",
+    "Bij dit sjabloon ligt de grootte van de QR-code vast.":
+        "This template fixes the size of the QR code.",
+    "Bij dit sjabloon ligt de grootte van het pictogram vast.":
+        "This template fixes the size of the pictogram.",
+    "Groter past niet in dit sjabloon.": "Larger does not fit in this template.",
+    "Kleiner kan niet in dit sjabloon.": "Smaller is not possible in this template.",
     "Op het etiket": "On the label",
     "Zet het lade-ID in het sjabloon aan of uit; de rest schuift mee. Het lade-ID zelf "
     "blijft bewaard.":

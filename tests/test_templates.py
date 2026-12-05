@@ -25,6 +25,7 @@ from etiknivo.rendering.templates import (
     capitals,
     differs_from_template,
     reset_to_template,
+    size_choices,
 )
 from tests.test_gui import window  # noqa: F401 - fixture
 
@@ -453,3 +454,34 @@ def test_text_under_the_qr_code_scales_with_it(engine: RenderEngine,
         # right below the code, and centred under it
         assert cap.y_mm == pytest.approx(qr.y_mm + qr.h_mm, abs=0.2)
         assert cap.x_mm + cap.w_mm / 2 == pytest.approx(qr.x_mm + qr.w_mm / 2, abs=0.05)
+
+
+def test_size_buttons_only_offer_what_changes_something() -> None:
+    lbl = led()
+    lbl.code.kind, lbl.code.text = CodeKind.QR, "{Lade}"
+    area = (27.5, 12.0)
+    assert size_choices(lbl, area, "code") == set(CodeSize)  # no template: all work
+    apply_template(lbl, LabelTemplate.ZONES)
+    lbl.picture.kind, lbl.picture.symbol = PictureKind.SYMBOL, "led"
+    # on a narrow label Groot used to be as big as Middel; now it grows too
+    assert size_choices(lbl, area, "code") == set(CodeSize)
+    assert size_choices(lbl, area, "picture") == set(CodeSize)
+    # the QR code already fills the height: it cannot grow
+    apply_template(lbl, LabelTemplate.QR)
+    assert size_choices(lbl, area, "code") == {CodeSize.SMALL, CodeSize.MEDIUM}
+    # the pictogram in a black bar has one size
+    apply_template(lbl, LabelTemplate.BAR_CALM)
+    assert size_choices(lbl, area, "picture") == {CodeSize.MEDIUM}
+    assert lbl.picture.size == CodeSize.MEDIUM  # trying the sizes changed nothing
+
+
+def test_size_buttons_are_greyed_with_why(qtbot, window) -> None:  # noqa: ANN001, F811
+    props = window.properties
+    box = props.template
+    box.setCurrentIndex(box.findData(LabelTemplate.BAR_CALM.value))
+    box.activated.emit(box.currentIndex())
+    assert not any(b.isEnabled() for b in props.pic_sizes)
+    assert "vast" in props._pic_size_box.toolTip()
+    box.setCurrentIndex(box.findData(LabelTemplate.ICON.value))
+    box.activated.emit(box.currentIndex())
+    assert all(b.isEnabled() for b in props.pic_sizes)

@@ -73,6 +73,7 @@ from etiknivo.rendering.templates import (
     differs_from_template,
     reset_to_template,
     shows_tray,
+    size_choices,
     uses_code,
     uses_picture,
 )
@@ -576,6 +577,8 @@ class PropertiesPanel(QScrollArea):
         self.code_text.textEdited.connect(lambda: self._apply(False))
         self.specs.changed.connect(lambda: self._apply(False))
         self.notes.textChanged.connect(lambda: self._apply(False))
+        self._size_tips = {"code": self._code_size_box.toolTip(),
+                           "picture": self._pic_size_box.toolTip()}
         #: tooltips to show again when no template limits these
         self._tips = {w: w.toolTip() for w in (
             self.valign, self.spacing, self.rotation, self.separators, self.pic_pos,
@@ -812,9 +815,33 @@ class PropertiesPanel(QScrollArea):
             unused = on and not used
             group.body.setEnabled(not unused)
             group.body.setToolTip(note if unused else "")
+        self._size_limits(lbl if on else None)
         self.template_reset.setEnabled(bool(on and lbl is not None and (
             differs_from_template(lbl) or lbl.picture.size != CodeSize.MEDIUM
             or lbl.code.size != CodeSize.MEDIUM)))
+
+    def _size_limits(self, lbl: Label | None) -> None:
+        """Grey out the sizes (Klein, Middel, Groot) that change nothing in
+        the label's template, and say why; *lbl* None: no template, all work."""
+        for part, box, buttons, fixed, base_tip in (
+                ("code", self._code_size_box, self.code_sizes,
+                 tr("Bij dit sjabloon ligt de grootte van de QR-code vast."),
+                 self._size_tips["code"]),
+                ("picture", self._pic_size_box, self.pic_sizes,
+                 tr("Bij dit sjabloon ligt de grootte van het pictogram vast."),
+                 self._size_tips["picture"])):
+            sizes = set(CodeSize) if lbl is None else size_choices(lbl, self.area_mm(), part)
+            all_fixed = sizes == {CodeSize.MEDIUM}
+            box.setToolTip(fixed if all_fixed else base_tip)
+            for (size, _t), b in zip(SIZES, buttons):
+                ok = size in sizes and not all_fixed
+                b.setEnabled(ok)
+                if ok or all_fixed:
+                    b.setToolTip(fixed if all_fixed else "")
+                elif size == CodeSize.LARGE:
+                    b.setToolTip(tr("Groter past niet in dit sjabloon."))
+                else:
+                    b.setToolTip(tr("Kleiner kan niet in dit sjabloon."))
 
     def show_fitted_sizes(self, sizes: dict[int, tuple[float, float, str]]) -> None:
         """Show the auto-fit result per slot: {slot: (fitted_pt, requested_pt,
