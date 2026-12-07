@@ -1,0 +1,7 @@
+<!-- Etiknivo icon "tray-contents": own design, MIT licence (see LICENSE) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M7.5 10V4.5h3V10"/>
+  <circle cx="15.5" cy="7.2" r="2.3"/>
+  <path d="M3.5 10h17l-1.4 9.2a1.4 1.4 0 0 1-1.4 1.3H6.3a1.4 1.4 0 0 1-1.4-1.3Z"/>
+  <rect x="9" y="13.3" width="6" height="3.2" rx="0.6"/>
+</svg>

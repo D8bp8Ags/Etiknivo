@@ -470,7 +470,7 @@ class MainWindow(QMainWindow):
         for a, name in ((self.act_new, "plus"), (self.act_dup, "copy"),
                         (self.act_rename, "pencil"), (self.act_del, "trash-2"),
                         (self.act_undo, "undo-2"), (self.act_redo, "redo-2"),
-                        (self.act_overview, "label-grid")):
+                        (self.act_overview, "label-grid"), (self.act_contents, "tray-contents")):
             a.setIcon(theme.icon(name))
         self.guides.setIcon(theme.icon("square-dashed", size=16))
         self.native.setIcon(theme.icon("frame", size=16))
