@@ -1876,7 +1876,7 @@ class MainWindow(QMainWindow):
                                        version=__version__))
 
     def about(self) -> None:
-        AboutDialog(self.profile, data_dir(), log_dir(), self).exec()
+        AboutDialog(self.profile, self).exec()
 
     # -- shutdown ------------------------------------------------------------------------
 

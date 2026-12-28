@@ -297,10 +297,9 @@ def test_insert_field_from_specifications(qtbot, window) -> None:  # noqa: ANN00
 def test_app_icon_and_about(window) -> None:  # noqa: ANN001
     from etiknivo.gui import theme
     from etiknivo.gui.dialogs import AboutDialog
-    from etiknivo.settings import log_dir
 
     assert not theme.app_icon().isNull()
-    dlg = AboutDialog(window.profile, data_dir(), log_dir(), window)
+    dlg = AboutDialog(window.profile, window)
     info = dlg.system_info()
     assert "Etiknivo" in info and "Python" in info and window.profile.key in info
     dlg.close()

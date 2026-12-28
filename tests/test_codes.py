@@ -152,15 +152,6 @@ def test_properties_panel_sets_code(qtbot) -> None:  # noqa: ANN001
     assert "barcode" not in panel.lines[SLOT_BOTTOM].title()
 
 
-def test_about_hides_home_folder(tmp_path) -> None:  # noqa: ANN001
-    from pathlib import Path
-
-    from etiknivo.gui.dialogs import short_path
-
-    assert short_path(Path.home() / "Library" / "Logs") == "~/Library/Logs"
-    assert short_path(Path("/opt/x")) == str(Path("/opt/x"))
-
-
 def test_qr_size_choice_scans_and_leaves_room() -> None:
     from etiknivo.model import CodeSize
 

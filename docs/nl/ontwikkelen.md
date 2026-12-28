@@ -105,7 +105,7 @@ git config user.email "<id>+<gebruikersnaam>@users.noreply.github.com"
 
 - `app.log`, `print.log` en het logvenster tonen de thuismap als `~`, ook in foutmeldingen en tracebacks (`RedactingFormatter`, `redact()`).
 - Bluetooth-adressen staan in het log, de apparatenlijst en het afdrukvenster alleen verkort (`…:9B:3C`, `short_address()`). Het volledige adres staat alleen lokaal in `settings.json`.
-- Paden in het venster Over Etiknivo beginnen met `~` (`short_path()`).
+- Het venster Over Etiknivo toont geen paden, printer-adressen of andere apparaatgegevens; *Systeeminfo kopiëren* zet alleen versies en het printermodel op het klembord.
 - Schermafbeeldingen voor de documentatie maak je met `scripts/screenshots.py nl` en `scripts/screenshots.py en` (naar `docs/img/nl` en `docs/img/en`): het script gebruikt een lege tijdelijke datamap en de simulatieprinter, dus er komt geen eigen printer, pad of label in beeld.
 
 ## Vertalingen

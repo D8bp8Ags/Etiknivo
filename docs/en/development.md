@@ -105,7 +105,7 @@ git config user.email "<id>+<username>@users.noreply.github.com"
 
 - `app.log`, `print.log` and the log window show the home folder as `~`, also in error messages and tracebacks (`RedactingFormatter`, `redact()`).
 - Bluetooth addresses are only shown shortened in the log, the device list and the print dialog (`…:9B:3C`, `short_address()`). The full address is only stored locally in `settings.json`.
-- Paths in the About Etiknivo window start with `~` (`short_path()`).
+- The About Etiknivo window shows no paths, printer addresses or other device details; *Copy system info* puts only versions and the printer model on the clipboard.
 - Make screenshots for the documentation with `scripts/screenshots.py nl` and `scripts/screenshots.py en` (into `docs/img/nl` and `docs/img/en`): the script uses an empty temporary data folder and the simulated printer, so no printer, path or label of your own shows up.
 
 ## Translations

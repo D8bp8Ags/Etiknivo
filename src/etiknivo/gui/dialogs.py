@@ -5,9 +5,8 @@ from __future__ import annotations
 import html
 from collections.abc import Callable
 from dataclasses import replace
-from pathlib import Path
 
-from PySide6.QtCore import QPoint, QSize, Qt, QUrl
+from PySide6.QtCore import QPoint, QSize, Qt
 from PySide6.QtGui import QColor, QIcon
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -41,7 +40,6 @@ from etiknivo.gui.qt_util import pil_to_pixmap, remember_size
 from etiknivo.i18n import N_, language, tr
 from etiknivo.model import FORMAT_PARTS, Label, PictureKind
 from etiknivo.printing.profiles import LABEL_HEIGHT_RANGE, LABEL_LENGTH_RANGE, PrinterProfile
-from etiknivo.privacy import short_path
 from etiknivo.rendering.engine import RenderEngine
 from etiknivo.settings import Calibration
 
@@ -648,94 +646,72 @@ class LabelSizeDialog(QDialog):
 
 
 class AboutDialog(QDialog):
-    """Name, version, the printer in use, where the data lives and the credits."""
+    """Name, version, a one-line description, links and the copyright, like a standard
+    About window. Technical details (printer, folders, library versions) stay out of
+    sight; *Copy system info* puts them on the clipboard for a bug report."""
 
     REPO_URL = "https://github.com/D8bp8Ags/Etiknivo"
+    COPYRIGHT_YEAR = "2026"
 
-    def __init__(self, profile: PrinterProfile, data_path: Path, log_path: Path,
-                 parent: QWidget | None = None) -> None:
+    def __init__(self, profile: PrinterProfile, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle(tr("Over {app}", app=APP_NAME))
-        self.setMinimumWidth(460)
+        self.setFixedWidth(400)
         t = theme.tokens()
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(28, 24, 28, 18)
-        lay.setSpacing(4)
+        lay.setContentsMargins(32, 28, 32, 20)
+        lay.setSpacing(0)
+
+        def centred(w: QLabel, gap: int = 0) -> QLabel:
+            w.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+            w.setWordWrap(True)
+            lay.addWidget(w)
+            if gap:
+                lay.addSpacing(gap)
+            return w
 
         logo = QLabel()
-        logo.setPixmap(theme.app_icon().pixmap(QSize(112, 112)))
-        logo.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        name = QLabel(APP_NAME)
-        name.setStyleSheet("font-size: 22px; font-weight: 700;")
-        version = QLabel(tr("Versie {version}", version=__version__))
-        version.setObjectName("muted")
-        tagline = QLabel(tr("Etiketten ontwerpen, beheren en afdrukken.\n"
-                            "Open source."))
-        tagline.setWordWrap(True)
-        for w in (logo, name, version, tagline):
-            w.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-            lay.addWidget(w)
-        lay.addSpacing(14)
+        logo.setPixmap(theme.app_icon().pixmap(QSize(96, 96)))
+        centred(logo, 12)
+        name = centred(QLabel(APP_NAME), 2)
+        name.setStyleSheet("font-size: 20px; font-weight: 700;")
+        centred(QLabel(tr("Versie {version}", version=__version__)), 14).setObjectName("muted")
+        centred(QLabel(tr("Etiketten ontwerpen, beheren en afdrukken\n"
+                          "voor de Fichero-labelprinter.")), 14)
 
-        def section(title: str, rows: list[tuple[str, str]]) -> None:
-            head = QLabel(title.upper())
-            head.setObjectName("caption")
-            lay.addWidget(head)
-            grid = QFormLayout()
-            grid.setHorizontalSpacing(14)
-            grid.setVerticalSpacing(3)
-            for key, value in rows:
-                k = QLabel(key)
-                k.setObjectName("muted")
-                v = QLabel(value)
-                v.setWordWrap(True)
-                v.setTextFormat(Qt.TextFormat.RichText)
-                v.setOpenExternalLinks(True)
-                v.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
-                grid.addRow(k, v)
-            lay.addLayout(grid)
-            lay.addSpacing(10)
-
-        p = profile
-        section(tr("Printer"), [
-            (tr("Model"), p.display_name),
-            (tr("Printkop"), f"{p.printhead_px} dots · {p.dpi} dpi"),
-            (tr("Etiket"), tr("{w} × {h} mm, veilig gebied {sw} × {sh} mm",
-                              w=f"{p.label_width_mm:g}", h=f"{p.label_height_mm:g}",
-                              sw=f"{p.safe_length_mm:g}",
-                              sh=f"{p.printable_across_px / p.dots_per_mm:g}")),
-        ])
         link = f"color:{t.accent}; text-decoration:none"
-        section(tr("Gegevens"), [
-            (tr("Bibliotheek"), f"<a style='{link}' href='{QUrl.fromLocalFile(str(data_path)).toString()}'>"
-                            f"{short_path(data_path)}</a>"),
-            (tr("Logs"), f"<a style='{link}' href='{QUrl.fromLocalFile(str(log_path)).toString()}'>"
-                     f"{short_path(log_path)}</a>"),
-            (tr("Broncode"), f"<a style='{link}' href='{self.REPO_URL}'>"
-                         f"{self.REPO_URL.removeprefix('https://')}</a>"),
-        ])
-        section(tr("Met dank aan"), [
-            (tr("Interface"), "Qt for Python (PySide6), LGPL"),
-            (tr("Bluetooth"), "Bleak, MIT"),
-            (tr("Beeldbewerking"), "Pillow, MIT-CMU"),
-            (tr("Lettertype"), tr("DejaVu Sans, vrije licentie")),
-        ])
-        lic = QLabel(tr("© {app}-bijdragers · MIT-licentie", app=APP_NAME))
-        lic.setObjectName("hint")
-        lic.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        lay.addWidget(lic)
-        lay.addSpacing(8)
+        links = [
+            (self.REPO_URL, tr("Website")),
+            (f"{self.REPO_URL}/blob/main/CHANGELOG.md", tr("Wat is er nieuw")),
+            (f"{self.REPO_URL}/blob/main/LICENSE", tr("Licentie")),
+        ]
+        row = QLabel("&nbsp;&nbsp;·&nbsp;&nbsp;".join(
+            f"<a style='{link}' href='{url}'>{html.escape(text)}</a>" for url, text in links))
+        row.setTextFormat(Qt.TextFormat.RichText)
+        row.setOpenExternalLinks(True)
+        row.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+        centred(row, 18)
 
-        bb = QDialogButtonBox()
-        copy = bb.addButton(tr("Systeeminfo kopiëren"), QDialogButtonBox.ButtonRole.ActionRole)
+        centred(QLabel(tr("© {year} {app}-bijdragers · MIT-licentie",
+                          year=self.COPYRIGHT_YEAR, app=APP_NAME)), 4).setObjectName("hint")
+        centred(QLabel(tr("Gemaakt met Qt for Python (LGPL), Bleak en Pillow.\n"
+                          "Lettertype: DejaVu Sans.")), 18).setObjectName("hint")
+
+        # fixed order on every platform: the secondary action left, Close right
+        buttons = QHBoxLayout()
+        copy = QPushButton(tr("Systeeminfo kopiëren"))
         copy.setToolTip(tr("Versies van Etiknivo, Python, Qt en het besturingssysteem, "
                            "handig bij een foutmelding"))
+        copy.setAutoDefault(False)
         copy.clicked.connect(self._copy_info)
-        close = bb.addButton(tr("Sluiten"), QDialogButtonBox.ButtonRole.AcceptRole)
+        close = QPushButton(tr("Sluiten"))
         close.setProperty("primary", True)
         close.setDefault(True)
-        bb.accepted.connect(self.accept)
-        lay.addWidget(bb)
+        close.clicked.connect(self.accept)
+        buttons.addWidget(copy)
+        buttons.addStretch(1)
+        buttons.addWidget(close)
+        lay.addLayout(buttons)
         self._profile = profile
 
     def system_info(self) -> str:

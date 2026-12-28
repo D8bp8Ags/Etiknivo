@@ -321,21 +321,14 @@ EN: dict[str, str] = {
         "More white at the top than the bottom? Choose a negative number; more at the bottom: "
         "positive.",
     "Versie {version}": "Version {version}",
-    "Etiketten ontwerpen, beheren en afdrukken.\nOpen source.":
-        "Design, manage and print labels.\nOpen source.",
-    "Model": "Model",
-    "Printkop": "Printhead",
-    "Etiket": "Label",
-    "{w} × {h} mm, veilig gebied {sw} × {sh} mm": "{w} × {h} mm, safe area {sw} × {sh} mm",
-    "Gegevens": "Data",
-    "Logs": "Logs",
-    "Broncode": "Source code",
-    "Met dank aan": "Thanks to",
-    "Interface": "Interface",
-    "Bluetooth": "Bluetooth",
-    "Beeldbewerking": "Imaging",
-    "DejaVu Sans, vrije licentie": "DejaVu Sans, free licence",
-    "© {app}-bijdragers · MIT-licentie": "© {app} contributors · MIT licence",
+    "Etiketten ontwerpen, beheren en afdrukken\nvoor de Fichero-labelprinter.":
+        "Design, manage and print labels\nfor the Fichero label printer.",
+    "Website": "Website",
+    "Wat is er nieuw": "What's new",
+    "Licentie": "Licence",
+    "© {year} {app}-bijdragers · MIT-licentie": "© {year} {app} contributors · MIT licence",
+    "Gemaakt met Qt for Python (LGPL), Bleak en Pillow.\nLettertype: DejaVu Sans.":
+        "Built with Qt for Python (LGPL), Bleak and Pillow.\nTypeface: DejaVu Sans.",
     "Systeeminfo kopiëren": "Copy system info",
     "Versies van Etiknivo, Python, Qt en het besturingssysteem, handig bij een foutmelding":
         "Versions of Etiknivo, Python, Qt and the operating system, useful for a bug report",
