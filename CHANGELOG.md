@@ -4,6 +4,8 @@ All notable changes to Etiknivo are listed here. Version numbers follow [Semanti
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
 ### Contents per tray
 - New window **Contents per tray** (toolbar button *Content*, ⇧⌘I): a card per tray with the tray ID, the label, the name, the specifications and the notes, grouped by category. Web addresses in the notes become a ↗ link. Show the labels printed last, the selection, the category or all labels; search also finds SKUs and notes. A click opens the label. Print it or save it as PDF to take along to the drawers.
 
@@ -124,6 +126,7 @@ First public release.
 - The macOS app is not signed or notarised; see the README for how to open it the first time.
 - Only the Fichero 5836 is supported. Windows and Linux use the same code but have only been tested with the simulated printer.
 
-[Unreleased]: https://github.com/D8bp8Ags/Etiknivo/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/D8bp8Ags/Etiknivo/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/D8bp8Ags/Etiknivo/releases/tag/v0.3.0
 [0.2.0]: https://github.com/D8bp8Ags/Etiknivo/releases/tag/v0.2.0
 [0.1.0]: https://github.com/D8bp8Ags/Etiknivo/releases/tag/v0.1.0
